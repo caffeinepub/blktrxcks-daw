@@ -1,0 +1,86 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+    :root {
+        --radius: 0.5rem;
+        
+        /* Futuristic workstation theme - cyan/teal accent with dark grays */
+        --background: 0.15 0.01 240;
+        --foreground: 0.95 0.01 240;
+        --card: 0.18 0.015 240;
+        --card-foreground: 0.95 0.01 240;
+        --popover: 0.16 0.015 240;
+        --popover-foreground: 0.95 0.01 240;
+        --primary: 0.65 0.15 195;
+        --primary-foreground: 0.98 0.01 195;
+        --secondary: 0.25 0.02 240;
+        --secondary-foreground: 0.95 0.01 240;
+        --muted: 0.22 0.015 240;
+        --muted-foreground: 0.65 0.02 240;
+        --accent: 0.28 0.08 195;
+        --accent-foreground: 0.98 0.01 195;
+        --destructive: 0.55 0.22 25;
+        --destructive-foreground: 0.98 0.01 25;
+        --border: 0.28 0.03 240;
+        --input: 0.25 0.03 240;
+        --ring: 0.65 0.15 195;
+        --chart-1: 0.65 0.15 195;
+        --chart-2: 0.60 0.18 280;
+        --chart-3: 0.70 0.12 160;
+        --chart-4: 0.55 0.20 320;
+        --chart-5: 0.68 0.14 140;
+    }
+
+    .dark {
+        --background: 0.12 0.015 240;
+        --foreground: 0.95 0.01 240;
+        --card: 0.16 0.02 240;
+        --card-foreground: 0.95 0.01 240;
+        --popover: 0.14 0.02 240;
+        --popover-foreground: 0.95 0.01 240;
+        --primary: 0.68 0.16 195;
+        --primary-foreground: 0.10 0.015 240;
+        --secondary: 0.22 0.025 240;
+        --secondary-foreground: 0.95 0.01 240;
+        --muted: 0.20 0.02 240;
+        --muted-foreground: 0.60 0.02 240;
+        --accent: 0.30 0.10 195;
+        --accent-foreground: 0.98 0.01 195;
+        --destructive: 0.58 0.24 25;
+        --destructive-foreground: 0.10 0.015 240;
+        --border: 0.25 0.03 240;
+        --input: 0.22 0.03 240;
+        --ring: 0.68 0.16 195;
+        --chart-1: 0.68 0.16 195;
+        --chart-2: 0.62 0.20 280;
+        --chart-3: 0.72 0.14 160;
+        --chart-4: 0.58 0.22 320;
+        --chart-5: 0.70 0.16 140;
+    }
+
+    * {
+        @apply border-border;
+    }
+    
+    body {
+        @apply bg-background text-foreground;
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', sans-serif;
+        background-image: url('/assets/generated/daw-bg-texture.dim_1920x1080.png');
+        background-size: cover;
+        background-attachment: fixed;
+        background-position: center;
+    }
+
+    h1, h2, h3, h4, h5, h6 {
+        font-weight: 600;
+        letter-spacing: -0.02em;
+    }
+}
+
+@layer utilities {
+    .text-balance {
+        text-wrap: balance;
+    }
+}

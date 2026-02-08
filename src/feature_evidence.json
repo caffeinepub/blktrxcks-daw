@@ -1,0 +1,186 @@
+{
+  "kind": "feature_evidence_report",
+  "features": [
+    {
+      "featureId": "feature-restructure-the-authenticated-daw-workspace-ui-into-a-logic-garageband-style-layout-with-1-a-left-track-list-2-a-main-arrangement-timeline-showing-stacked-track-lanes-aligned-with-the-track-list-and-3-a-bottom-editor-panel-that-can-switch-between-piano-roll-mixer-and-editors-views-while-keeping-transport-controls-accessible",
+      "featureTitle": "Restructure the authenticated DAW workspace UI into a Logic/GarageBand-style layout with (1) a left track list, (2) a main arrangement timeline showing stacked track lanes aligned with the track list, and (3) a bottom editor panel that can switch between Piano Roll, Mixer, and Editors views while keeping transport controls accessible.",
+      "files": [
+        "frontend/src/features/daw/DawShell.tsx",
+        "frontend/src/features/daw/components/TimelinePanel.tsx",
+        "frontend/src/features/daw/workspace/ArrangementPanel.tsx",
+        "frontend/src/features/daw/workspace/BottomEditorPanel.tsx",
+        "frontend/src/features/daw/workspace/TrackListPanel.tsx",
+        "frontend/src/features/daw/workspace/WorkspaceLayout.tsx"
+      ],
+      "components": [
+        "authorization@4.0.0",
+        "core-infrastructure@1.0.2",
+        "shadcn-ui@1.0.0",
+        "build-template-react@1.0.0",
+        "initial-app@1.0.0",
+        "github-export-icp-cli@1.0.0"
+      ],
+      "testIds": [
+        "REQ-29"
+      ],
+      "confidence": "high"
+    },
+    {
+      "featureId": "feature-add-a-daw-track-data-model-in-the-frontend-and-wire-it-to-the-new-layout-so-users-can-create-rename-select-and-reorder-tracks-with-each-track-having-at-minimum-id-name-type-audio-midi-instrument-and-routing-settings-input-output-with-optional-per-track-override",
+      "featureTitle": "Add a DAW track data model in the frontend and wire it to the new layout so users can create, rename, select, and reorder tracks, with each track having at minimum: id, name, type (audio/midi/instrument), and routing settings (input/output with optional per-track override).",
+      "files": [
+        "frontend/src/features/daw/DawShell.tsx",
+        "frontend/src/features/daw/session/DawSessionContext.tsx",
+        "frontend/src/features/daw/session/types.ts",
+        "frontend/src/features/daw/workspace/ArrangementPanel.tsx",
+        "frontend/src/features/daw/workspace/TrackListPanel.tsx"
+      ],
+      "components": [
+        "authorization@4.0.0",
+        "core-infrastructure@1.0.2",
+        "shadcn-ui@1.0.0",
+        "build-template-react@1.0.0",
+        "initial-app@1.0.0",
+        "github-export-icp-cli@1.0.0"
+      ],
+      "testIds": [
+        "REQ-30"
+      ],
+      "confidence": "high"
+    },
+    {
+      "featureId": "feature-implement-a-global-audio-input-and-output-device-selector-ui-that-enumerates-available-devices-and-allows-selecting-the-global-default-input-and-global-default-output-for-the-daw-session-with-clear-fallbacks-when-browser-limitations-prevent-output-device-switching",
+      "featureTitle": "Implement a global audio input and output device selector UI that enumerates available devices and allows selecting the global default input and global default output for the DAW session, with clear fallbacks when browser limitations prevent output device switching.",
+      "files": [
+        "frontend/src/features/daw/DawShell.tsx",
+        "frontend/src/features/daw/audio/useAudioDevices.ts",
+        "frontend/src/features/daw/session/AudioRoutingContext.tsx",
+        "frontend/src/features/daw/workspace/GlobalRoutingBar.tsx"
+      ],
+      "components": [
+        "authorization@4.0.0",
+        "core-infrastructure@1.0.2",
+        "shadcn-ui@1.0.0",
+        "build-template-react@1.0.0",
+        "initial-app@1.0.0",
+        "github-export-icp-cli@1.0.0"
+      ],
+      "testIds": [
+        "REQ-31"
+      ],
+      "confidence": "high"
+    },
+    {
+      "featureId": "feature-add-per-track-input-output-routing-overrides-that-default-to-using-the-global-input-output-selection-with-the-ability-to-explicitly-set-a-different-input-and-or-output-per-track-from-the-track-inspector-and-or-track-header-controls",
+      "featureTitle": "Add per-track input/output routing overrides that default to using the global input/output selection, with the ability to explicitly set a different input and/or output per track from the track inspector and/or track header controls.",
+      "files": [
+        "frontend/src/features/daw/session/types.ts",
+        "frontend/src/features/daw/workspace/BottomEditorPanel.tsx",
+        "frontend/src/features/daw/workspace/EditorsPanel.tsx",
+        "frontend/src/features/daw/workspace/TrackListPanel.tsx"
+      ],
+      "components": [
+        "authorization@4.0.0",
+        "core-infrastructure@1.0.2",
+        "shadcn-ui@1.0.0",
+        "build-template-react@1.0.0",
+        "initial-app@1.0.0",
+        "github-export-icp-cli@1.0.0"
+      ],
+      "testIds": [
+        "REQ-32"
+      ],
+      "confidence": "high"
+    },
+    {
+      "featureId": "feature-implement-midi-clip-regions-on-the-arrangement-timeline-for-midi-instrument-tracks-including-creating-selecting-moving-resizing-length-and-deleting-midi-clips-and-ensure-the-bottom-editor-panel-s-piano-roll-displays-the-currently-selected-clip",
+      "featureTitle": "Implement MIDI clip regions on the arrangement timeline for MIDI/instrument tracks, including creating, selecting, moving, resizing (length), and deleting MIDI clips, and ensure the bottom editor panel’s Piano Roll displays the currently selected clip.",
+      "files": [
+        "frontend/src/features/daw/session/DawSessionContext.tsx",
+        "frontend/src/features/daw/session/types.ts",
+        "frontend/src/features/daw/workspace/ArrangementPanel.tsx",
+        "frontend/src/features/daw/workspace/BottomEditorPanel.tsx",
+        "frontend/src/features/daw/workspace/PianoRollPanel.tsx"
+      ],
+      "components": [
+        "authorization@4.0.0",
+        "core-infrastructure@1.0.2",
+        "shadcn-ui@1.0.0",
+        "build-template-react@1.0.0",
+        "initial-app@1.0.0",
+        "github-export-icp-cli@1.0.0"
+      ],
+      "testIds": [
+        "REQ-33"
+      ],
+      "confidence": "high"
+    },
+    {
+      "featureId": "feature-build-a-full-piano-roll-editor-in-the-bottom-panel-for-midi-clips-that-supports-note-draw-note-select-note-move-note-resize-duration-delete-velocity-editing-and-quantize-for-selected-notes-and-or-whole-clip-with-a-clear-grid-aligned-to-tempo-time-signature-assumptions-used-by-the-transport",
+      "featureTitle": "Build a full Piano Roll editor in the bottom panel for MIDI clips that supports: note draw, note select, note move, note resize (duration), delete, velocity editing, and quantize for selected notes (and/or whole clip), with a clear grid aligned to tempo/time signature assumptions used by the transport.",
+      "files": [
+        "frontend/src/features/daw/session/DawSessionContext.tsx",
+        "frontend/src/features/daw/session/types.ts",
+        "frontend/src/features/daw/workspace/PianoRollPanel.tsx"
+      ],
+      "components": [
+        "authorization@4.0.0",
+        "core-infrastructure@1.0.2",
+        "shadcn-ui@1.0.0",
+        "build-template-react@1.0.0",
+        "initial-app@1.0.0",
+        "github-export-icp-cli@1.0.0"
+      ],
+      "testIds": [
+        "REQ-34"
+      ],
+      "confidence": "high"
+    },
+    {
+      "featureId": "feature-add-midi-input-recording-into-the-active-midi-clip-from-a-selected-midi-device-using-the-existing-web-midi-device-detection-including-arming-a-track-for-midi-record-and-capturing-note-on-off-events-into-the-clip-while-transport-recording-is-active",
+      "featureTitle": "Add MIDI input recording into the active MIDI clip from a selected MIDI device (using the existing Web MIDI device detection), including arming a track for MIDI record and capturing note on/off events into the clip while transport recording is active.",
+      "files": [
+        "frontend/src/features/daw/DawShell.tsx",
+        "frontend/src/features/daw/midi/useMidiRecording.ts",
+        "frontend/src/features/daw/session/MidiRoutingContext.tsx",
+        "frontend/src/features/daw/session/types.ts",
+        "frontend/src/features/daw/workspace/GlobalRoutingBar.tsx",
+        "frontend/src/features/daw/workspace/TrackListPanel.tsx"
+      ],
+      "components": [
+        "authorization@4.0.0",
+        "core-infrastructure@1.0.2",
+        "shadcn-ui@1.0.0",
+        "build-template-react@1.0.0",
+        "initial-app@1.0.0",
+        "github-export-icp-cli@1.0.0"
+      ],
+      "testIds": [
+        "REQ-35"
+      ],
+      "confidence": "high"
+    },
+    {
+      "featureId": "feature-implement-midi-playback-for-recorded-edited-midi-clips-during-transport-playback-using-an-in-browser-sound-source-basic-synth-is-acceptable-so-users-can-hear-midi-clips-in-time-with-the-transport-without-requiring-external-plugins-services",
+      "featureTitle": "Implement MIDI playback for recorded/edited MIDI clips during transport playback using an in-browser sound source (basic synth is acceptable) so users can hear MIDI clips in time with the transport, without requiring external plugins/services.",
+      "files": [
+        "frontend/src/features/daw/DawShell.tsx",
+        "frontend/src/features/daw/midi/MidiSynth.ts",
+        "frontend/src/features/daw/midi/useMidiPlayback.ts",
+        "frontend/src/features/daw/session/DawSessionContext.tsx"
+      ],
+      "components": [
+        "authorization@4.0.0",
+        "core-infrastructure@1.0.2",
+        "shadcn-ui@1.0.0",
+        "build-template-react@1.0.0",
+        "initial-app@1.0.0",
+        "github-export-icp-cli@1.0.0"
+      ],
+      "testIds": [
+        "REQ-36"
+      ],
+      "confidence": "high"
+    }
+  ]
+}

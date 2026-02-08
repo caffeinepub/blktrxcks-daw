@@ -1,0 +1,190 @@
+{
+  "kind": "build_request",
+  "title": "Implement full MIDI editing, global + per-track I/O device routing, and Logic/GarageBand-style multi-panel DAW layout",
+  "priority": "normal",
+  "requirements": [
+    {
+      "id": "REQ-29",
+      "text": "Restructure the authenticated DAW workspace UI into a Logic/GarageBand-style layout with (1) a left track list, (2) a main arrangement timeline showing stacked track lanes aligned with the track list, and (3) a bottom editor panel that can switch between Piano Roll, Mixer, and Editors views while keeping transport controls accessible.",
+      "target": "frontend",
+      "source": {
+        "messageIds": [
+          "msg-1"
+        ],
+        "quotes": [
+          "3.the track list on the left + stacked tracks in the main timeline + a bottom panel that switches between piano roll, mixer, and editors"
+        ]
+      },
+      "acceptanceCriteria": [
+        "In the Workspace view, the left side shows a persistent track list with track names and basic controls.",
+        "The arrangement timeline shows stacked lanes for each track and remains vertically aligned/scroll-synced with the track list.",
+        "A bottom panel exists in Workspace and can switch between at least: Piano Roll, Mixer, and Editors (placeholder editors allowed if not otherwise specified).",
+        "Transport controls (play/stop/record, tempo, metronome) remain visible and usable while switching bottom panel tabs."
+      ]
+    },
+    {
+      "id": "REQ-30",
+      "text": "Add a DAW track data model in the frontend and wire it to the new layout so users can create, rename, select, and reorder tracks, with each track having at minimum: id, name, type (audio/midi/instrument), and routing settings (input/output with optional per-track override).",
+      "target": "frontend",
+      "source": {
+        "messageIds": [
+          "msg-1"
+        ],
+        "quotes": [
+          "Layered professionally and cleanly for easy consumer use.",
+          "3.the track list on the left + stacked tracks in the main timeline + a bottom panel that switches between piano roll, mixer, and editors"
+        ]
+      },
+      "acceptanceCriteria": [
+        "Users can add a new track from the UI (e.g., a '+' button in the track list).",
+        "Users can rename a track and the new name appears in both the track list and the corresponding timeline lane.",
+        "Selecting a track highlights it in the track list and makes it the active target for Inspector/editor panels.",
+        "Tracks can be reordered (at minimum via up/down controls; drag-and-drop is optional)."
+      ]
+    },
+    {
+      "id": "REQ-31",
+      "text": "Implement a global audio input and output device selector UI that enumerates available devices and allows selecting the global default input and global default output for the DAW session, with clear fallbacks when browser limitations prevent output device switching.",
+      "target": "frontend",
+      "source": {
+        "messageIds": [
+          "msg-1"
+        ],
+        "quotes": [
+          "2. THE LATTER. GLOBAL DEVICE SELECTOR FOR BOTH WITH THE OPTION TO CHOOSE PER TRACK"
+        ]
+      },
+      "acceptanceCriteria": [
+        "The app lists available audio input devices using the browser device enumeration APIs (after user permission).",
+        "The app lists available audio output options; if output device switching is not supported (e.g., missing setSinkId), the UI clearly indicates that output switching is not available and falls back to system default output.",
+        "Changing the global input device affects new audio capture/recording sessions (subsequent recordings use the selected input).",
+        "Global I/O selection is visible in the DAW UI (e.g., header/inspector/routing section) and does not block other DAW controls."
+      ]
+    },
+    {
+      "id": "REQ-32",
+      "text": "Add per-track input/output routing overrides that default to using the global input/output selection, with the ability to explicitly set a different input and/or output per track from the track inspector and/or track header controls.",
+      "target": "frontend",
+      "source": {
+        "messageIds": [
+          "msg-1"
+        ],
+        "quotes": [
+          "2. THE LATTER. GLOBAL DEVICE SELECTOR FOR BOTH WITH THE OPTION TO CHOOSE PER TRACK"
+        ]
+      },
+      "acceptanceCriteria": [
+        "Each track shows routing mode as either “Use Global” or “Override” for input and output.",
+        "When a per-track override is set, it is clearly indicated in the UI (e.g., badge/icon/text) and used for that track’s recording/playback routing where supported.",
+        "A track can revert from override back to “Use Global.”",
+        "If the browser cannot route output per track, the UI disables per-track output overrides and explains the limitation in plain English."
+      ]
+    },
+    {
+      "id": "REQ-33",
+      "text": "Implement MIDI clip regions on the arrangement timeline for MIDI/instrument tracks, including creating, selecting, moving, resizing (length), and deleting MIDI clips, and ensure the bottom editor panel’s Piano Roll displays the currently selected clip.",
+      "target": "frontend",
+      "source": {
+        "messageIds": [
+          "msg-1"
+        ],
+        "quotes": [
+          "1. EVERYTHING. ALL OF THE ABOVE"
+        ]
+      },
+      "acceptanceCriteria": [
+        "Users can create a MIDI clip region on a MIDI/instrument track lane (e.g., via a button or click-drag to create).",
+        "MIDI clips can be selected; only one clip is “active” at a time for editing.",
+        "MIDI clips can be moved along the timeline grid and resized for duration.",
+        "MIDI clips can be deleted from the timeline.",
+        "Selecting a MIDI clip automatically focuses the Piano Roll editor to that clip."
+      ]
+    },
+    {
+      "id": "REQ-34",
+      "text": "Build a full Piano Roll editor in the bottom panel for MIDI clips that supports: note draw, note select, note move, note resize (duration), delete, velocity editing, and quantize for selected notes (and/or whole clip), with a clear grid aligned to tempo/time signature assumptions used by the transport.",
+      "target": "frontend",
+      "source": {
+        "messageIds": [
+          "msg-1"
+        ],
+        "quotes": [
+          "1. EVERYTHING. ALL OF THE ABOVE",
+          "full midi"
+        ]
+      },
+      "acceptanceCriteria": [
+        "Users can draw notes on a grid and see them appear immediately in the piano roll for the selected MIDI clip.",
+        "Users can select notes and move them in pitch/time; resizing changes note length.",
+        "Users can delete selected notes.",
+        "Users can edit velocity for notes (e.g., velocity lane/handle) and see numeric/visual feedback for velocity changes.",
+        "Quantize is available and snaps selected notes to a musically reasonable grid (e.g., 1/16 by default; grid choice can be minimal but must exist)."
+      ]
+    },
+    {
+      "id": "REQ-35",
+      "text": "Add MIDI input recording into the active MIDI clip from a selected MIDI device (using the existing Web MIDI device detection), including arming a track for MIDI record and capturing note on/off events into the clip while transport recording is active.",
+      "target": "frontend",
+      "source": {
+        "messageIds": [
+          "msg-1"
+        ],
+        "quotes": [
+          "1. EVERYTHING. ALL OF THE ABOVE",
+          "full midi"
+        ]
+      },
+      "acceptanceCriteria": [
+        "A MIDI/instrument track can be armed for MIDI input recording.",
+        "User can choose which MIDI input device to use globally and optionally override per track (when multiple devices are available).",
+        "When transport recording is enabled and a MIDI track is armed, incoming MIDI note on/off events are captured as notes in the active MIDI clip with appropriate start time and duration.",
+        "If Web MIDI is not supported or permission is denied, the UI explains this and MIDI recording controls are disabled gracefully (without breaking the rest of the DAW)."
+      ]
+    },
+    {
+      "id": "REQ-36",
+      "text": "Implement MIDI playback for recorded/edited MIDI clips during transport playback using an in-browser sound source (basic synth is acceptable) so users can hear MIDI clips in time with the transport, without requiring external plugins/services.",
+      "target": "frontend",
+      "source": {
+        "messageIds": [
+          "msg-1"
+        ],
+        "quotes": [
+          "1. EVERYTHING. ALL OF THE ABOVE"
+        ]
+      },
+      "acceptanceCriteria": [
+        "When the transport is playing, MIDI clips on MIDI/instrument tracks trigger audible notes in time with the playhead.",
+        "Stopping transport stops MIDI note output.",
+        "Tempo changes affect MIDI playback timing.",
+        "MIDI playback works without any external services and without requiring VST/AU plugin support."
+      ]
+    }
+  ],
+  "constraints": [
+    "Do not modify files under frontend/src/components/ui (Shadcn components must be composed, not edited).",
+    "Do not edit frontend immutable paths: frontend/src/hooks/useInternetIdentity.ts, frontend/src/hooks/useInternetIdentity.tsx, frontend/src/hooks/useActor.ts, frontend/src/main.tsx.",
+    "Backend must remain a single Motoko actor; only add migration.mo changes if persistent backend state schema changes are required (avoid if not necessary for this scope).",
+    "Use English for all user-facing UI text."
+  ],
+  "nonGoals": [
+    "Implementing a full professional audio engine (multi-track sample-accurate mixing, latency compensation, time-stretching, etc.).",
+    "Supporting third-party plugin standards (VST/AU) or external instrument hosting.",
+    "Adding real-time collaboration, chat, or WebSocket-based sync.",
+    "Persisting full DAW sessions/projects to the backend unless explicitly required in a future request (this scope can be in-memory/local-only)."
+  ],
+  "imageRequirements": {
+    "required": [],
+    "edits": []
+  },
+  "userProfileUpdate": {
+    "goalsToAdd": [],
+    "goalsToRemove": [],
+    "preferencesToAdd": [],
+    "preferencesToRemove": [],
+    "miscToAdd": [],
+    "miscToRemove": [],
+    "fieldsToSet": {},
+    "fieldsToDelete": []
+  }
+}

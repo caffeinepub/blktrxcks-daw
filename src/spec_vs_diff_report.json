@@ -1,0 +1,91 @@
+{
+  "kind": "spec_vs_diff_report",
+  "version": "1.0",
+  "generatedAt": "2026-02-08T19:23:32.234Z",
+  "summary": "Diff implements a new DAW workspace layout with track list + arrangement + bottom tabbed editor, adds an in-frontend DAW session model (tracks/clips/notes), global audio/MIDI routing selectors, per-track routing UI, MIDI clip editing on the timeline, a piano roll editor, and basic MIDI recording/playback hooks. However, several acceptance criteria are either not evidenced in the diff (or only partially addressed), especially around audio I/O applying to actual routing/recording, full piano-roll editing completeness, and graceful WebMIDI permission-denied messaging. The diff also includes unrelated membership/Stripe and Daw Pal command expansions not requested by this BuildRequest.",
+  "missing_requirements": [
+    {
+      "id": "REQ-31",
+      "requirement": "Changing the global input device affects new audio capture/recording sessions (subsequent recordings use the selected input).",
+      "reason": "The diff adds UI state for selecting a global audio input device, but no evidence shows that selection being applied to any actual audio capture/recording pipeline (no getUserMedia stream constraints based on selected deviceId, no recording component wiring).",
+      "evidence": [
+        "frontend/src/features/daw/audio/useAudioDevices.ts",
+        "frontend/src/features/daw/session/AudioRoutingContext.tsx",
+        "frontend/src/features/daw/workspace/GlobalRoutingBar.tsx"
+      ]
+    },
+    {
+      "id": "REQ-32",
+      "requirement": "If the browser cannot route output per track, the UI disables per-track output overrides and explains the limitation in plain English.",
+      "reason": "EditorsPanel gates output device selection on supportsOutputSelection, but the shown code does not yet evidence an explicit plain-English explanation for the per-track output-routing limitation when disabled (the relevant section is truncated).",
+      "evidence": [
+        "frontend/src/features/daw/workspace/EditorsPanel.tsx"
+      ]
+    },
+    {
+      "id": "REQ-34",
+      "requirement": "Piano Roll supports note move, note resize (duration), velocity editing with feedback, and quantize (grid aligned).",
+      "reason": "The PianoRollPanel clearly supports drawing notes, selecting notes, deletion, grid snapping, and calling quantizeNotes/setNoteVelocity/moveNotes, but the provided (truncated) diff does not show any implemented UI/interaction for resizing note duration or for velocity editing controls/visual feedback, and does not evidence actual invocation of moveNotes via drag operations.",
+      "evidence": [
+        "frontend/src/features/daw/workspace/PianoRollPanel.tsx",
+        "frontend/src/features/daw/session/DawSessionContext.tsx"
+      ]
+    },
+    {
+      "id": "REQ-35",
+      "requirement": "If Web MIDI is not supported or permission is denied, the UI explains this and MIDI recording controls are disabled gracefully.",
+      "reason": "useMidiRecording logs errors to console only, and GlobalRoutingBar conditionally renders MIDI input only when midiSupported, but the diff does not evidence any user-facing explanation text for unsupported/permission-denied states, nor explicit disabling of record/arm behavior tied to those states.",
+      "evidence": [
+        "frontend/src/features/daw/midi/useMidiRecording.ts",
+        "frontend/src/features/daw/workspace/GlobalRoutingBar.tsx",
+        "frontend/src/features/daw/session/MidiRoutingContext.tsx"
+      ]
+    }
+  ],
+  "hallucinated_features": [
+    {
+      "description": "Membership/Stripe checkout configuration UI and membership panel changes.",
+      "reason": "BuildRequest scope is DAW layout, MIDI editing/recording/playback, and global/per-track routing. The diff summary indicates added/updated Stripe and membership-related files not requested by REQ-29..REQ-36.",
+      "evidence": [
+        "frontend-file-summaries.txt"
+      ]
+    },
+    {
+      "description": "Expanded Daw Pal command parsing and assistant-related updates beyond DAW editing/routing requirements.",
+      "reason": "The BuildRequest does not request new Daw Pal features/commands; the diff summary lists extensions to Daw Pal command parsing and multiple assistant-related utilities.",
+      "evidence": [
+        "frontend-file-summaries.txt"
+      ]
+    },
+    {
+      "description": "Added New Project / Save / Export header buttons.",
+      "reason": "Not requested in REQ-29..REQ-36; appears as additional UI controls in the DAW header.",
+      "evidence": [
+        "frontend/src/features/daw/DawShell.tsx"
+      ]
+    }
+  ],
+  "confidence": 0.64,
+  "changed_files": [
+    "frontend-file-summaries.txt",
+    "frontend/src/features/daw/DawShell.tsx",
+    "frontend/src/features/daw/audio/useAudioDevices.ts",
+    "frontend/src/features/daw/components/TimelinePanel.tsx",
+    "frontend/src/features/daw/midi/MidiSynth.ts",
+    "frontend/src/features/daw/midi/useMidiPlayback.ts",
+    "frontend/src/features/daw/midi/useMidiRecording.ts",
+    "frontend/src/features/daw/session/AudioRoutingContext.tsx",
+    "frontend/src/features/daw/session/DawSessionContext.tsx",
+    "frontend/src/features/daw/session/MidiRoutingContext.tsx",
+    "frontend/src/features/daw/session/types.ts",
+    "frontend/src/features/daw/workspace/ArrangementPanel.tsx",
+    "frontend/src/features/daw/workspace/BottomEditorPanel.tsx",
+    "frontend/src/features/daw/workspace/EditorsPanel.tsx",
+    "frontend/src/features/daw/workspace/GlobalRoutingBar.tsx",
+    "frontend/src/features/daw/workspace/MixerPanel.tsx",
+    "frontend/src/features/daw/workspace/PianoRollPanel.tsx",
+    "frontend/src/features/daw/workspace/TrackListPanel.tsx",
+    "frontend/src/features/daw/workspace/WorkspaceLayout.tsx",
+    "project_state.json"
+  ]
+}

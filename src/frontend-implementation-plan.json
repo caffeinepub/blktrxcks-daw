@@ -1,0 +1,305 @@
+{
+  "kind": "implementation_plan",
+  "version": "1.0",
+  "title": "DAW workspace layout, track model + routing, and full MIDI clip/piano roll editing",
+  "requirements": [
+    {
+      "id": "REQ-29",
+      "summary": "Restructure the authenticated Workspace into a Logic/GarageBand-style layout with left track list, scroll-synced stacked arrangement lanes, and a bottom editor panel (Piano Roll/Mixer/Editors) while keeping transport controls visible.",
+      "acceptanceCriteria": [
+        "In the Workspace view, the left side shows a persistent track list with track names and basic controls.",
+        "The arrangement timeline shows stacked lanes for each track and remains vertically aligned/scroll-synced with the track list.",
+        "A bottom panel exists in Workspace and can switch between at least: Piano Roll, Mixer, and Editors (placeholder editors allowed if not otherwise specified).",
+        "Transport controls (play/stop/record, tempo, metronome) remain visible and usable while switching bottom panel tabs."
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/features/daw/DawShell.tsx",
+          "operation": "modify",
+          "description": "Refactor the Workspace tab UI into a 3-region DAW layout: persistent left Track List, main Arrangement with stacked track lanes, and a bottom editor panel with tab switching; keep existing transport card/header controls always visible while the bottom panel changes."
+        },
+        {
+          "path": "frontend/src/features/daw/workspace/WorkspaceLayout.tsx",
+          "operation": "create",
+          "description": "Create a dedicated Workspace layout component that composes TrackListPanel + ArrangementPanel + BottomEditorPanel and implements vertical scroll synchronization between track list and arrangement lanes (shared scroll container or scrollTop sync)."
+        },
+        {
+          "path": "frontend/src/features/daw/workspace/TrackListPanel.tsx",
+          "operation": "create",
+          "description": "Implement the left-side track list UI container with track rows, selection highlight, and basic per-track controls that are required by the new layout."
+        },
+        {
+          "path": "frontend/src/features/daw/workspace/ArrangementPanel.tsx",
+          "operation": "create",
+          "description": "Implement the main arrangement timeline view that renders stacked lanes aligned to the track list and exposes a scroll area that can be synced with TrackListPanel."
+        },
+        {
+          "path": "frontend/src/features/daw/workspace/BottomEditorPanel.tsx",
+          "operation": "create",
+          "description": "Implement the bottom editor region with tabs that switch between Piano Roll, Mixer, and Editors views without affecting transport visibility; Editors can host inspector-style placeholders when needed."
+        },
+        {
+          "path": "frontend/src/features/daw/components/TimelinePanel.tsx",
+          "operation": "modify",
+          "description": "Deprecate or repurpose the existing TimelinePanel placeholder to either wrap the new ArrangementPanel or forward to it so the old placeholder track lanes are replaced by track-driven lanes."
+        }
+      ]
+    },
+    {
+      "id": "REQ-30",
+      "summary": "Add a frontend DAW track data model and wire it to the new layout for creating, renaming, selecting, and reordering tracks with routing settings (global default with optional per-track override).",
+      "acceptanceCriteria": [
+        "Users can add a new track from the UI (e.g., a '+' button in the track list).",
+        "Users can rename a track and the new name appears in both the track list and the corresponding timeline lane.",
+        "Selecting a track highlights it in the track list and makes it the active target for Inspector/editor panels.",
+        "Tracks can be reordered (at minimum via up/down controls; drag-and-drop is optional)."
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/features/daw/session/types.ts",
+          "operation": "create",
+          "description": "Define the core in-memory DAW session types (Track with id/name/type and routing settings; clip/note types will be extended by MIDI requirements)."
+        },
+        {
+          "path": "frontend/src/features/daw/session/DawSessionContext.tsx",
+          "operation": "create",
+          "description": "Create a session context/provider to hold the track list, selected track id, and actions for create/rename/select/reorder; keep state local/in-memory to match non-goals."
+        },
+        {
+          "path": "frontend/src/features/daw/DawShell.tsx",
+          "operation": "modify",
+          "description": "Wrap the Workspace UI with DawSessionProvider and wire TrackListPanel/ArrangementPanel/BottomEditorPanel to session state so track add/rename/select/reorder updates all relevant regions."
+        },
+        {
+          "path": "frontend/src/features/daw/workspace/TrackListPanel.tsx",
+          "operation": "modify",
+          "description": "Add UI to create tracks (e.g., '+'), rename tracks (inline edit or dialog), select track, and reorder via up/down controls; ensure changes reflect in both track list and arrangement lanes."
+        },
+        {
+          "path": "frontend/src/features/daw/workspace/ArrangementPanel.tsx",
+          "operation": "modify",
+          "description": "Render one lane per session track (audio/midi/instrument) and display the track name in-lane (or a header strip) so renames are visible in the arrangement as required."
+        }
+      ]
+    },
+    {
+      "id": "REQ-31",
+      "summary": "Implement global audio input/output device selector UI that enumerates devices, supports selecting defaults, and clearly communicates output switching limitations/fallbacks.",
+      "acceptanceCriteria": [
+        "The app lists available audio input devices using the browser device enumeration APIs (after user permission).",
+        "The app lists available audio output options; if output device switching is not supported (e.g., missing setSinkId), the UI clearly indicates that output switching is not available and falls back to system default output.",
+        "Changing the global input device affects new audio capture/recording sessions (subsequent recordings use the selected input).",
+        "Global I/O selection is visible in the DAW UI (e.g., header/inspector/routing section) and does not block other DAW controls."
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/features/daw/audio/useAudioDevices.ts",
+          "operation": "create",
+          "description": "Create a hook to request audio permission (when needed), enumerate media devices, track support for output switching (setSinkId availability), and expose selected global input/output plus clear capability/limitation messaging."
+        },
+        {
+          "path": "frontend/src/features/daw/session/AudioRoutingContext.tsx",
+          "operation": "create",
+          "description": "Create a small context/provider to store global audio input/output selections (and whether output switching is supported) so multiple panels can read/update routing consistently."
+        },
+        {
+          "path": "frontend/src/features/daw/workspace/GlobalRoutingBar.tsx",
+          "operation": "create",
+          "description": "Add a global I/O selector UI (inputs and outputs) suitable for placement near transport or in the workspace header; include clear fallback text when output switching is unavailable."
+        },
+        {
+          "path": "frontend/src/features/daw/DawShell.tsx",
+          "operation": "modify",
+          "description": "Place GlobalRoutingBar in the authenticated DAW UI so it remains visible and does not block other controls; provide AudioRoutingProvider around Workspace regions."
+        },
+        {
+          "path": "frontend/src/features/daw/audio/useAudioRecorder.ts",
+          "operation": "modify",
+          "description": "Use the selected global input device (when available) for subsequent getUserMedia capture by applying deviceId constraints; keep safe fallback to default input when device selection is unavailable."
+        }
+      ]
+    },
+    {
+      "id": "REQ-32",
+      "summary": "Add per-track input/output routing overrides that default to global I/O, with clear UI indication and graceful disabling where browser limitations prevent per-track output routing.",
+      "acceptanceCriteria": [
+        "Each track shows routing mode as either “Use Global” or “Override” for input and output.",
+        "When a per-track override is set, it is clearly indicated in the UI (e.g., badge/icon/text) and used for that track’s recording/playback routing where supported.",
+        "A track can revert from override back to “Use Global.”",
+        "If the browser cannot route output per track, the UI disables per-track output overrides and explains the limitation in plain English."
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/features/daw/session/types.ts",
+          "operation": "modify",
+          "description": "Extend Track routing fields to support per-track override modes for input/output (including reverting to Use Global) while keeping the minimum required track fields intact."
+        },
+        {
+          "path": "frontend/src/features/daw/workspace/EditorsPanel.tsx",
+          "operation": "create",
+          "description": "Implement an Editors view for the bottom panel that acts as the track inspector, exposing per-track routing controls (Use Global vs Override) and showing clear override indicators."
+        },
+        {
+          "path": "frontend/src/features/daw/workspace/BottomEditorPanel.tsx",
+          "operation": "modify",
+          "description": "Wire the bottom panel 'Editors' tab to render EditorsPanel and ensure it always targets the currently selected track from DawSessionContext."
+        },
+        {
+          "path": "frontend/src/features/daw/components/InspectorPanel.tsx",
+          "operation": "modify",
+          "description": "Either repurpose this component to become the routing inspector used by EditorsPanel or keep it as a composed child; update its controls to reflect Use Global vs Override and to disable per-track output override when output routing is unsupported, with plain-English explanation."
+        },
+        {
+          "path": "frontend/src/features/daw/workspace/TrackListPanel.tsx",
+          "operation": "modify",
+          "description": "Add a compact visual indicator (badge/text) on track rows when the track has routing overrides enabled to satisfy the 'clearly indicated' requirement."
+        }
+      ]
+    },
+    {
+      "id": "REQ-33",
+      "summary": "Implement MIDI clip regions for MIDI/instrument tracks on the arrangement timeline with create/select/move/resize/delete, and focus Piano Roll on the selected clip.",
+      "acceptanceCriteria": [
+        "Users can create a MIDI clip region on a MIDI/instrument track lane (e.g., via a button or click-drag to create).",
+        "MIDI clips can be selected; only one clip is “active” at a time for editing.",
+        "MIDI clips can be moved along the timeline grid and resized for duration.",
+        "MIDI clips can be deleted from the timeline.",
+        "Selecting a MIDI clip automatically focuses the Piano Roll editor to that clip."
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/features/daw/session/types.ts",
+          "operation": "modify",
+          "description": "Add MIDI clip region types (id, trackId, start, length, and contained MIDI notes) and selection state needed for arrangement editing and Piano Roll focus."
+        },
+        {
+          "path": "frontend/src/features/daw/session/DawSessionContext.tsx",
+          "operation": "modify",
+          "description": "Add session actions/state for creating/selecting/moving/resizing/deleting MIDI clips and tracking the single active clip for editing."
+        },
+        {
+          "path": "frontend/src/features/daw/workspace/ArrangementPanel.tsx",
+          "operation": "modify",
+          "description": "Render MIDI clips as regions within MIDI/instrument lanes; implement interactions for create (e.g., click-drag), select (single active), drag-move, resize handles, and delete (button/menu/key) on the arrangement grid."
+        },
+        {
+          "path": "frontend/src/features/daw/workspace/PianoRollPanel.tsx",
+          "operation": "create",
+          "description": "Create a Piano Roll panel component that receives the active MIDI clip from session state and renders it for editing; show an empty state when no clip is selected."
+        },
+        {
+          "path": "frontend/src/features/daw/workspace/BottomEditorPanel.tsx",
+          "operation": "modify",
+          "description": "Wire the bottom panel 'Piano Roll' tab to render PianoRollPanel and auto-focus it to the currently active clip from DawSessionContext whenever selection changes."
+        }
+      ]
+    },
+    {
+      "id": "REQ-34",
+      "summary": "Build a full Piano Roll editor for MIDI clips with note draw/select/move/resize/delete, velocity editing, and quantize on a grid aligned to the transport tempo assumptions.",
+      "acceptanceCriteria": [
+        "Users can draw notes on a grid and see them appear immediately in the piano roll for the selected MIDI clip.",
+        "Users can select notes and move them in pitch/time; resizing changes note length.",
+        "Users can delete selected notes.",
+        "Users can edit velocity for notes (e.g., velocity lane/handle) and see numeric/visual feedback for velocity changes.",
+        "Quantize is available and snaps selected notes to a musically reasonable grid (e.g., 1/16 by default; grid choice can be minimal but must exist)."
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/features/daw/session/types.ts",
+          "operation": "modify",
+          "description": "Add a MIDI note event model (pitch, start, duration, velocity, selection flag/ids) and any minimal grid settings required for Piano Roll editing and quantize."
+        },
+        {
+          "path": "frontend/src/features/daw/session/DawSessionContext.tsx",
+          "operation": "modify",
+          "description": "Implement note-level actions for the active clip: add/draw, select (single/multi), move, resize, delete, set velocity, and quantize to the current grid."
+        },
+        {
+          "path": "frontend/src/features/daw/workspace/PianoRollPanel.tsx",
+          "operation": "modify",
+          "description": "Implement the full Piano Roll UI: time/pitch grid aligned to transport tempo assumptions, mouse tools for draw/select/move/resize/delete, a velocity lane/editor with numeric/visual feedback, and a Quantize control with at least a minimal grid choice (default 1/16)."
+        },
+        {
+          "path": "frontend/src/features/daw/transport/TransportContext.tsx",
+          "operation": "modify",
+          "description": "Expose any additional transport timing helpers needed by the Piano Roll/quantize grid (without changing immutable files), keeping tempo as the authoritative source for beat-time assumptions."
+        }
+      ]
+    },
+    {
+      "id": "REQ-35",
+      "summary": "Add MIDI input recording into the active MIDI clip from a selected MIDI device, including track arming and capturing note on/off events while transport recording is active.",
+      "acceptanceCriteria": [
+        "A MIDI/instrument track can be armed for MIDI input recording.",
+        "User can choose which MIDI input device to use globally and optionally override per track (when multiple devices are available).",
+        "When transport recording is enabled and a MIDI track is armed, incoming MIDI note on/off events are captured as notes in the active MIDI clip with appropriate start time and duration.",
+        "If Web MIDI is not supported or permission is denied, the UI explains this and MIDI recording controls are disabled gracefully (without breaking the rest of the DAW)."
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/features/daw/session/MidiRoutingContext.tsx",
+          "operation": "create",
+          "description": "Create a context/provider to manage global MIDI input device selection plus optional per-track overrides, leveraging existing Web MIDI device detection state."
+        },
+        {
+          "path": "frontend/src/features/daw/session/types.ts",
+          "operation": "modify",
+          "description": "Extend Track to support MIDI record arm state and optional MIDI input device override fields (defaulting to global selection)."
+        },
+        {
+          "path": "frontend/src/features/daw/midi/useMidiRecording.ts",
+          "operation": "create",
+          "description": "Implement a hook that subscribes to MIDI messages for the selected device(s) and, when transport is recording and a track is armed, captures note on/off into the active MIDI clip using transport timing as the source of beat-based time."
+        },
+        {
+          "path": "frontend/src/features/daw/workspace/TrackListPanel.tsx",
+          "operation": "modify",
+          "description": "Add per-track MIDI arm controls for MIDI/instrument tracks, plus optional per-track MIDI input override selection UI when multiple devices exist; ensure disabled/empty states match Web MIDI support/permission outcomes."
+        },
+        {
+          "path": "frontend/src/features/daw/workspace/GlobalRoutingBar.tsx",
+          "operation": "modify",
+          "description": "Add global MIDI input device selection UI (reusing device list from existing Web MIDI detection); show plain-English disabled messaging when Web MIDI is unsupported or permission is denied."
+        },
+        {
+          "path": "frontend/src/features/daw/DawShell.tsx",
+          "operation": "modify",
+          "description": "Initialize and mount MidiRoutingProvider and the MIDI recording hook within the authenticated DAW workspace so it can react to transport record state and session selection/arming."
+        }
+      ]
+    },
+    {
+      "id": "REQ-36",
+      "summary": "Implement in-browser MIDI playback of MIDI clips in time with transport using a basic synth, honoring play/stop and tempo changes without external services/plugins.",
+      "acceptanceCriteria": [
+        "When the transport is playing, MIDI clips on MIDI/instrument tracks trigger audible notes in time with the playhead.",
+        "Stopping transport stops MIDI note output.",
+        "Tempo changes affect MIDI playback timing.",
+        "MIDI playback works without any external services and without requiring VST/AU plugin support."
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/features/daw/midi/MidiSynth.ts",
+          "operation": "create",
+          "description": "Create a minimal Web Audio-based synth utility (e.g., oscillator + gain envelope) to produce audible notes for MIDI playback without external plugins/services."
+        },
+        {
+          "path": "frontend/src/features/daw/midi/useMidiPlayback.ts",
+          "operation": "create",
+          "description": "Implement a playback hook that, while transport is playing, schedules/triggers notes from MIDI clips relative to the transport playhead and tempo; ensure stop immediately silences active notes."
+        },
+        {
+          "path": "frontend/src/features/daw/DawShell.tsx",
+          "operation": "modify",
+          "description": "Mount the MIDI playback hook in the authenticated DAW workspace so transport play/stop and tempo changes drive audible MIDI playback for MIDI/instrument tracks."
+        },
+        {
+          "path": "frontend/src/features/daw/session/DawSessionContext.tsx",
+          "operation": "modify",
+          "description": "Expose the necessary derived data for playback (e.g., active clips/notes per track and clip timing) so useMidiPlayback can read session state without duplicating logic."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,405 @@
+{
+  "schemaVersion": "1.0.0",
+  "projectStateVersion": 9,
+  "summary": "Build BLKTRXCKS DAW (distinct from an existing streaming service) as an AI-native digital audio workstation where the embedded assistant Daw Pal (and optional advanced Daw Pal X) controls and explains DAW functionality via voice/text with strict wake-word behavior. Near-term scope includes a professionally structured, Logic/GarageBand-style DAW UI (track list left, stacked tracks in timeline, bottom switchable editor panel), real in-browser audio capture/recording, full MIDI creation/editing (piano roll + velocity + quantize + clip regions/timeline integration), and full audio I/O device selection with a global selector plus optional per-track overrides, alongside a full membership/account profile section (tier + name + voice settings + avatar + bio + saved projects). The unified platform includes the renamed BLKBEATS DAW – Music & Beat Creator (formerly La-K Daw) and aims to match/exceed Logic Pro features plus AI-assisted creation tools, while remaining fully manually operable.",
+  "architectural_notes": [
+    "AI-native DAW architecture with layered system: AI Reasoning Layer (ChatGPT/Claude) -> DAW Control Engine -> Audio Engine -> UI/UX Interaction Layer (AI-readable IDs for controls) -> File/Session Management; reasoning layer issues structured commands and never directly touches audio.",
+    "Wake-word gating is non-negotiable: mic may be on, but no command execution without wake word; one command per wake; no continuous chaining.",
+    "Daw Pal X activation is explicit only (wake phrase or UI toggle); no automatic upgrade from Daw Pal.",
+    "One-time initial greeting must persistently not repeat on refresh/reload (requires first-run state tracking).",
+    "Context/continuous awareness model: maintain session state (active track/selection/playhead) to resolve contextual commands (e.g., “lower that”, “add reverb here”).",
+    "Platform requirement: must work across Desktop/iPad/iPhone and Chrome/Safari; wake word must work on iOS browsers.",
+    "Stripe integration: store Stripe keys in environment/config (never hardcode); support client publishable key + server-side checkout/session creation; include Free tier without checkout.",
+    "Next build block should deliver a professionally structured main DAW UI with interactive controls (not layout-only), and Daw Pal command routing must target these real controls via AI-readable control IDs.",
+    "Recording requirement is now explicit: implement real in-browser audio capture via microphone (Web Audio/MediaRecorder-style), not mocked/placeholder recording.",
+    "DAW UI layout direction: track list on the left, stacked tracks in the main timeline, bottom switchable panel (piano roll / mixer / editors) modeled after Logic/GarageBand-style workflows."
+  ],
+  "known_issues": [],
+  "isFixRequest": false,
+  "existing_features": [
+    {
+      "id": "feature-brand-the-application-clearly-as-blktrxcks-daw-in-all-user-visible-naming-app-header-landing-home-copy-titles-meta-where-applicable-and-describe-daw-pal-as-the-ai-assistant-that-lives-inside-blktrxcks-daw-so-it-is-clearly-differentiated-from-the-existing-streaming-service",
+      "title": "Brand the application clearly as “BLKTRXCKS DAW” in all user-visible naming (app header, landing/home copy, titles/meta where applicable) and describe “Daw Pal” as the AI assistant that lives inside BLKTRXCKS DAW, so it is clearly differentiated from the existing streaming service.",
+      "reqIds": [
+        "REQ-1"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-implement-the-daw-pal-assistant-ui-and-interaction-model-supporting-both-voice-and-text-a-chat-panel-for-text-commands-and-assistant-responses-plus-a-voice-control-area-with-a-microphone-button-listening-active-indicators-and-an-always-visible-assistant-state-idle-listening-for-wake-word-awaiting-command-speaking-deactivated",
+      "title": "Implement the Daw Pal assistant UI and interaction model supporting both voice and text: a chat panel for text commands and assistant responses plus a voice control area with a microphone button, listening/active indicators, and an always-visible assistant state (Idle / Listening-for-wake-word / Awaiting-command / Speaking / Deactivated).",
+      "reqIds": [
+        "REQ-2"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-enforce-wake-word-only-command-processing-for-daw-pal-voice-input-when-microphone-listening-is-enabled-daw-pal-must-not-execute-any-command-unless-a-supported-wake-phrase-is-detected-case-insensitive-including-common-mis-hearings-provided-by-the-user-after-hearing-a-wake-phrase-daw-pal-must-1-speak-a-greeting-2-accept-exactly-one-command-utterance-3-execute-it-and-4-return-to-silent-listening-for-wake-word-no-command-chaining",
+      "title": "Enforce wake-word-only command processing for Daw Pal voice input: when microphone listening is enabled, Daw Pal must not execute any command unless a supported wake phrase is detected (case-insensitive) including common mis-hearings provided by the user; after hearing a wake phrase, Daw Pal must (1) speak a greeting, (2) accept exactly ONE command utterance, (3) execute it, and (4) return to silent listening-for-wake-word (no command chaining).",
+      "reqIds": [
+        "REQ-3"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-add-daw-pal-speech-output-tts-for-a-initial-one-time-greeting-on-first-app-load-only-and-b-every-assistant-command-response-speech-must-be-interruptible-and-saying-hey-daw-pal-or-hey-daw-pal-x-while-speaking-must-immediately-stop-speech-and-transition-to-awaiting-a-new-command-without-creating-duplicate-interrupt-handlers",
+      "title": "Add Daw Pal speech output (TTS) for: (a) initial one-time greeting on first app load only, and (b) every assistant command response; speech must be interruptible, and saying “Hey Daw Pal” or “Hey Daw Pal X” while speaking must immediately stop speech and transition to awaiting a new command (without creating duplicate interrupt handlers).",
+      "reqIds": [
+        "REQ-4"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-implement-daw-pal-standard-vs-daw-pal-x-mode-differentiation-daw-pal-x-can-be-activated-only-by-the-wake-phrase-hey-daw-pal-x-or-explicit-user-selection-via-a-ui-dropdown-toggle-daw-pal-must-never-automatically-upgrade-to-x-the-ui-must-clearly-show-the-active-mode-and-keep-the-modes-behaviors-distinct",
+      "title": "Implement Daw Pal Standard vs Daw Pal X mode differentiation: Daw Pal X can be activated only by the wake phrase “Hey Daw Pal X” or explicit user selection via a UI dropdown/toggle; Daw Pal must never automatically upgrade to X; the UI must clearly show the active mode and keep the modes’ behaviors distinct.",
+      "reqIds": [
+        "REQ-5"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-implement-the-required-built-in-command-set-for-daw-pal-standard-with-voice-text-support-including-responses-in-both-chat-and-speech-check-for-updates-help-what-can-you-do-explain-your-commands-plus-system-commands-go-back-to-your-planet-return-to-planet-daw-and-deactivate-which-must-respond-with-a-themed-farewell-and-stop-responding-until-the-next-wake-word",
+      "title": "Implement the required built-in command set for Daw Pal (Standard) with voice+text support, including responses in both chat and speech: “Check for updates”, “Help”, “What can you do”, “Explain your commands”, plus system commands “Go back to your planet”, “Return to Planet Daw”, and “Deactivate” (which must respond with a themed farewell and stop responding until the next wake word).",
+      "reqIds": [
+        "REQ-6"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-add-a-command-explanation-system-when-asked-to-explain-commands-and-for-each-supported-command-daw-pal-can-explain-a-what-it-does-b-why-a-user-would-use-it-and-c-when-it-s-helpful-using-clear-english",
+      "title": "Add a command explanation system: when asked to explain commands, and for each supported command, Daw Pal can explain (a) what it does, (b) why a user would use it, and (c) when it’s helpful, using clear English.",
+      "reqIds": [
+        "REQ-7"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-implement-unknown-command-error-handling-exactly-as-specified-when-daw-pal-cannot-understand-a-command-respond-verbally-and-in-chat-with-i-didn-t-catch-that-say-hey-daw-pal-and-try-again-additionally-in-daw-pal-x-mode-when-a-command-is-not-found-provide-an-explicit-fallback-response-pathway-without-using-external-llm-services-that-returns-a-helpful-generic-answer-and-prompts-the-user-to-rephrase",
+      "title": "Implement unknown-command error handling exactly as specified: when Daw Pal cannot understand a command, respond verbally and in chat with: “I didn’t catch that. Say ‘Hey Daw Pal’ and try again.” Additionally, in Daw Pal X mode, when a command is not found, provide an explicit fallback response pathway (without using external LLM services) that returns a helpful generic answer and prompts the user to rephrase.",
+      "reqIds": [
+        "REQ-8"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-add-a-profile-settings-area-that-allows-selecting-the-assistant-voice-male-default-female-only-if-user-selects-it-and-persists-the-choice-for-consistent-use-across-sessions-on-the-same-device-browser",
+      "title": "Add a profile/settings area that allows selecting the assistant voice (male default; female only if user selects it) and persists the choice for consistent use across sessions on the same device/browser.",
+      "reqIds": [
+        "REQ-9"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-implement-automatic-microphone-permission-handling-request-mic-permission-on-the-first-user-interaction-with-voice-features-keep-mic-availability-state-visible-never-execute-commands-silently-without-wake-word-even-when-mic-permission-is-granted",
+      "title": "Implement automatic microphone permission handling: request mic permission on the first user interaction with voice features; keep mic availability state visible; never execute commands silently without wake word even when mic permission is granted.",
+      "reqIds": [
+        "REQ-10"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-replace-the-app-s-video-placeholder-section-with-an-embedded-video-component-that-supports-a-user-provided-video-link-url-to-be-supplied-later-is-visible-in-the-ui-and-may-autoplay-where-allowed-and-does-not-block-daw-pal-functionality",
+      "title": "Replace the app’s “video placeholder section” with an embedded video component that supports a user-provided video link (URL to be supplied later), is visible in the UI (and may autoplay where allowed), and does not block Daw Pal functionality.",
+      "reqIds": [
+        "REQ-11"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-add-a-future-ready-membership-tier-model-with-the-tiers-and-prices-k-silver-4-99-month-k-gold-9-99-month-k-diamond-15-99-month-the-assistant-must-recognize-the-user-s-selected-tier-explain-tier-benefits-verbally-when-asked-and-gate-daw-pal-full-mute-capability-behind-a-paid-tier-implemented-as-a-settings-toggle-that-is-disabled-unless-a-paid-tier-is-selected",
+      "title": "Add a future-ready membership tier model with the tiers and prices: K-Silver ($4.99/month), K-Gold ($9.99/month), K-Diamond ($15.99/month). The assistant must recognize the user’s selected tier, explain tier benefits verbally when asked, and gate Daw Pal ‘full mute’ capability behind a paid tier (implemented as a settings toggle that is disabled unless a paid tier is selected).",
+      "reqIds": [
+        "REQ-12"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-create-the-initial-blktrxcks-daw-ai-native-daw-shell-as-a-unified-platform-that-includes-a-named-area-module-blkbeats-daw-music-beat-creator-renamed-from-la-k-daw-and-provides-a-manual-control-first-daw-ui-scaffold-transport-controls-track-list-timeline-arrangement-placeholder-mixer-placeholder-session-project-panel-that-remains-fully-usable-without-invoking-daw-pal",
+      "title": "Create the initial BLKTRXCKS DAW ‘AI-native DAW’ shell as a unified platform that includes a named area/module “BLKBEATS DAW – Music & Beat Creator” (renamed from La-K Daw) and provides a manual-control-first DAW UI scaffold (transport controls, track list, timeline/arrangement placeholder, mixer placeholder, session/project panel) that remains fully usable without invoking Daw Pal.",
+      "reqIds": [
+        "REQ-13"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-implement-a-daw-control-command-routing-layer-that-maps-daw-pal-s-supported-commands-to-concrete-ui-app-actions-using-ai-readable-control-ids-for-visible-controls-enabling-deterministic-voice-text-control-of-the-daw-shell-e-g-play-stop-record-placeholders-navigation-open-help-open-updates",
+      "title": "Implement a DAW control/command routing layer that maps Daw Pal’s supported commands to concrete UI/app actions using AI-readable control IDs for visible controls, enabling deterministic voice/text control of the DAW shell (e.g., play/stop/record placeholders, navigation, open help, open updates).",
+      "reqIds": [
+        "REQ-14"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-platform-compatibility-requirement-ensure-the-voice-ux-degrades-gracefully-across-desktop-ipad-iphone-and-chrome-safari-when-wake-word-voice-recognition-is-not-available-or-restricted-by-the-browser-provide-an-in-app-explanation-and-a-push-to-talk-text-fallback-that-still-enforces-the-wake-word-step-conceptually-i-e-requires-the-user-to-press-a-wake-button-or-select-daw-pal-daw-pal-x-before-issuing-a-single-command",
+      "title": "Platform compatibility requirement: ensure the voice UX degrades gracefully across Desktop/iPad/iPhone and Chrome/Safari—when wake-word voice recognition is not available or restricted by the browser, provide an in-app explanation and a push-to-talk + text fallback that still enforces the wake-word step conceptually (i.e., requires the user to press a ‘Wake’ button or select Daw Pal/Daw Pal X before issuing a single command).",
+      "reqIds": [
+        "REQ-15"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-choose-and-apply-a-cohesive-non-blue-non-purple-visual-theme-for-blktrxcks-daw-that-feels-like-a-futuristic-music-workstation-colors-typography-spacing-component-styling-and-apply-it-consistently-across-the-daw-shell-assistant-ui-settings-and-membership-panels",
+      "title": "Choose and apply a cohesive, non-blue/non-purple visual theme for BLKTRXCKS DAW that feels like a futuristic music workstation (colors, typography, spacing, component styling) and apply it consistently across the DAW shell, assistant UI, settings, and membership panels.",
+      "reqIds": [
+        "REQ-16"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-add-a-public-marketing-landing-home-page-for-blktrxcks-daw-that-is-distinct-from-the-internal-daw-workspace-ui-with-clear-branding-and-a-call-to-action-to-sign-in-with-internet-identity",
+      "title": "Add a public marketing/landing home page for BLKTRXCKS DAW that is distinct from the internal DAW workspace UI, with clear branding and a call-to-action to sign in with Internet Identity.",
+      "reqIds": [
+        "REQ-17"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-add-a-free-membership-tier-alongside-the-existing-k-silver-k-gold-and-k-diamond-tiers-and-ensure-the-selected-tier-is-persisted-in-the-user-profile-and-reflected-consistently-across-the-membership-ui-and-daw-pal-membership-related-responses",
+      "title": "Add a Free membership tier alongside the existing K-Silver, K-Gold, and K-Diamond tiers, and ensure the selected tier is persisted in the user profile and reflected consistently across the membership UI and Daw Pal membership-related responses.",
+      "reqIds": [
+        "REQ-18"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-implement-a-stripe-checkout-flow-scaffold-for-membership-upgrades-that-can-work-for-now-using-user-supplied-stripe-configuration-without-storing-any-stripe-secret-keys-in-the-app-including-a-post-checkout-membership-status-view",
+      "title": "Implement a Stripe checkout flow scaffold for membership upgrades that can work “for now” using user-supplied Stripe configuration (without storing any Stripe secret keys in the app), including a post-checkout membership status view.",
+      "reqIds": [
+        "REQ-19"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-expand-the-manual-control-daw-shell-into-a-more-professional-daw-scaffold-by-adding-additional-workspace-panels-and-controls-still-functional-without-daw-pal-while-preserving-deterministic-control-via-ai-readable-control-ids",
+      "title": "Expand the manual-control DAW shell into a more “professional DAW” scaffold by adding additional workspace panels and controls (still functional without Daw Pal), while preserving deterministic control via AI-readable control IDs.",
+      "reqIds": [
+        "REQ-20"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-add-initial-audio-and-midi-functionality-scaffolding-not-a-full-audio-engine-to-support-basic-daw-behaviors-transport-driven-timing-state-metronome-placeholder-and-midi-device-detection-placeholders-integrated-into-the-existing-transport-ui",
+      "title": "Add initial audio and MIDI functionality scaffolding (not a full audio engine) to support basic DAW behaviors: transport-driven timing state, metronome placeholder, and MIDI device detection placeholders, integrated into the existing transport UI.",
+      "reqIds": [
+        "REQ-21"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-expand-the-authenticated-blktrxcks-daw-workspace-into-a-professionally-structured-interactive-daw-ui-where-primary-controls-transport-tempo-metronome-mixer-faders-tabs-panels-are-functional-and-not-placeholders",
+      "title": "Expand the authenticated BLKTRXCKS DAW workspace into a professionally structured, interactive DAW UI where primary controls (transport, tempo, metronome, mixer faders, tabs/panels) are functional and not placeholders.",
+      "reqIds": [
+        "REQ-22"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-implement-actual-in-browser-audio-capture-for-recording-using-the-microphone-request-mic-permission-on-user-action-capture-audio-while-recording-is-active-and-allow-playback-of-the-most-recent-take-within-the-daw-ui",
+      "title": "Implement actual in-browser audio capture for recording using the microphone: request mic permission on user action, capture audio while recording is active, and allow playback of the most recent take within the DAW UI.",
+      "reqIds": [
+        "REQ-23"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-add-a-recorded-takes-area-in-the-daw-workspace-that-lists-captured-takes-at-minimum-take-name-number-duration-created-time-and-supports-play-stop-per-take-and-delete-remove-from-the-list",
+      "title": "Add a recorded-takes area in the DAW workspace that lists captured takes (at minimum: take name/number, duration, created time) and supports play/stop per take and delete/remove from the list.",
+      "reqIds": [
+        "REQ-24"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-create-a-dedicated-account-section-within-the-authenticated-app-reachable-from-the-workspace-ui-that-is-a-real-member-profile-area-not-only-a-name-and-is-fully-functional",
+      "title": "Create a dedicated Account section within the authenticated app (reachable from the workspace UI) that is a real member profile area (not only a name) and is fully functional.",
+      "reqIds": [
+        "REQ-25"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-implement-saved-projects-functionality-as-part-of-the-member-profile-allow-users-to-create-rename-and-delete-project-entries-and-persist-them-in-the-user-profile",
+      "title": "Implement saved projects functionality as part of the member profile: allow users to create, rename, and delete project entries, and persist them in the user profile.",
+      "reqIds": [
+        "REQ-27"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-wire-daw-pal-command-routing-so-daw-pal-can-deterministically-control-the-main-daw-interactive-controls-at-minimum-play-stop-record-start-stop-tempo-set-metronome-toggle-and-navigation-to-the-account-section-using-existing-wake-word-rules-and-without-relying-on-external-llm-services",
+      "title": "Wire Daw Pal command routing so Daw Pal can deterministically control the main DAW interactive controls (at minimum: play, stop, record start/stop, tempo set, metronome toggle, and navigation to the Account section) using existing wake-word rules and without relying on external LLM services.",
+      "reqIds": [
+        "REQ-28"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-restructure-the-authenticated-daw-workspace-ui-into-a-logic-garageband-style-layout-with-1-a-left-track-list-2-a-main-arrangement-timeline-showing-stacked-track-lanes-aligned-with-the-track-list-and-3-a-bottom-editor-panel-that-can-switch-between-piano-roll-mixer-and-editors-views-while-keeping-transport-controls-accessible",
+      "title": "Restructure the authenticated DAW workspace UI into a Logic/GarageBand-style layout with (1) a left track list, (2) a main arrangement timeline showing stacked track lanes aligned with the track list, and (3) a bottom editor panel that can switch between Piano Roll, Mixer, and Editors views while keeping transport controls accessible.",
+      "reqIds": [
+        "REQ-29"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-add-a-daw-track-data-model-in-the-frontend-and-wire-it-to-the-new-layout-so-users-can-create-rename-select-and-reorder-tracks-with-each-track-having-at-minimum-id-name-type-audio-midi-instrument-and-routing-settings-input-output-with-optional-per-track-override",
+      "title": "Add a DAW track data model in the frontend and wire it to the new layout so users can create, rename, select, and reorder tracks, with each track having at minimum: id, name, type (audio/midi/instrument), and routing settings (input/output with optional per-track override).",
+      "reqIds": [
+        "REQ-30"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-implement-a-global-audio-input-and-output-device-selector-ui-that-enumerates-available-devices-and-allows-selecting-the-global-default-input-and-global-default-output-for-the-daw-session-with-clear-fallbacks-when-browser-limitations-prevent-output-device-switching",
+      "title": "Implement a global audio input and output device selector UI that enumerates available devices and allows selecting the global default input and global default output for the DAW session, with clear fallbacks when browser limitations prevent output device switching.",
+      "reqIds": [
+        "REQ-31"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-add-per-track-input-output-routing-overrides-that-default-to-using-the-global-input-output-selection-with-the-ability-to-explicitly-set-a-different-input-and-or-output-per-track-from-the-track-inspector-and-or-track-header-controls",
+      "title": "Add per-track input/output routing overrides that default to using the global input/output selection, with the ability to explicitly set a different input and/or output per track from the track inspector and/or track header controls.",
+      "reqIds": [
+        "REQ-32"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-implement-midi-clip-regions-on-the-arrangement-timeline-for-midi-instrument-tracks-including-creating-selecting-moving-resizing-length-and-deleting-midi-clips-and-ensure-the-bottom-editor-panel-s-piano-roll-displays-the-currently-selected-clip",
+      "title": "Implement MIDI clip regions on the arrangement timeline for MIDI/instrument tracks, including creating, selecting, moving, resizing (length), and deleting MIDI clips, and ensure the bottom editor panel’s Piano Roll displays the currently selected clip.",
+      "reqIds": [
+        "REQ-33"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-build-a-full-piano-roll-editor-in-the-bottom-panel-for-midi-clips-that-supports-note-draw-note-select-note-move-note-resize-duration-delete-velocity-editing-and-quantize-for-selected-notes-and-or-whole-clip-with-a-clear-grid-aligned-to-tempo-time-signature-assumptions-used-by-the-transport",
+      "title": "Build a full Piano Roll editor in the bottom panel for MIDI clips that supports: note draw, note select, note move, note resize (duration), delete, velocity editing, and quantize for selected notes (and/or whole clip), with a clear grid aligned to tempo/time signature assumptions used by the transport.",
+      "reqIds": [
+        "REQ-34"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-add-midi-input-recording-into-the-active-midi-clip-from-a-selected-midi-device-using-the-existing-web-midi-device-detection-including-arming-a-track-for-midi-record-and-capturing-note-on-off-events-into-the-clip-while-transport-recording-is-active",
+      "title": "Add MIDI input recording into the active MIDI clip from a selected MIDI device (using the existing Web MIDI device detection), including arming a track for MIDI record and capturing note on/off events into the clip while transport recording is active.",
+      "reqIds": [
+        "REQ-35"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-implement-midi-playback-for-recorded-edited-midi-clips-during-transport-playback-using-an-in-browser-sound-source-basic-synth-is-acceptable-so-users-can-hear-midi-clips-in-time-with-the-transport-without-requiring-external-plugins-services",
+      "title": "Implement MIDI playback for recorded/edited MIDI clips during transport playback using an in-browser sound source (basic synth is acceptable) so users can hear MIDI clips in time with the transport, without requiring external plugins/services.",
+      "reqIds": [
+        "REQ-36"
+      ],
+      "version": 1
+    }
+  ],
+  "new_feature_requests": [
+    {
+      "id": "AR-1",
+      "summary": "Branding/product naming: list the DAW as “BLKTRXCKS DAW” (distinct from streaming service); Daw Pal is the AI inside BLKTRXCKS DAW",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-2",
+      "summary": "Daw Pal voice assistant with strict wake-word-only command execution (supports common mis-hearings); one command per wake; returns to silent listening",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-3",
+      "summary": "Daw Pal X advanced mode: user-selected or “Hey Daw Pal X” only; never auto-upgrades; deeper conversational/context + full app control + UI/icon customization; usage-based pricing model",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-4",
+      "summary": "Voice UX requirements: TTS spoken responses; one-time initial greeting on first load; interrupt speech by saying wake word; male default voice with optional female in profile; consistent across desktop/iPad/iPhone/Chrome/Safari",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-5",
+      "summary": "Core command set + explanations: updates/help/what can you do/explain commands; deactivation/farewell commands; explain what/why/when for every command; handle unknown commands with voice+chat fallback",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-6",
+      "summary": "Video placeholder replacement: embed user-provided video (autoplay or visible live interaction) without blocking assistant functionality",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-7",
+      "summary": "Membership tiers (future-ready): K-Silver $4.99, K-Gold $9.99, K-Diamond $15.99; assistant recognizes tier, explains benefits, and gates advanced features; paid-only full mute capability",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-8",
+      "summary": "Unified AI-native DAW platform: BLKBEATS DAW (renamed from La-K Daw) built together with Daw Pal; supports full DAW capabilities (recording, MIDI, VST/AU, effects, automation, routing, mixing/mastering, export) targeting Logic Pro parity+ plus AI-assisted creation tools; fully controllable by Daw Pal but always manually operable",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-9",
+      "summary": "Public marketing/landing home page (separate from internal DAW dashboard)",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-10",
+      "summary": "Membership system update: add Free tier and implement tier selection + Stripe checkout flow (using provided Stripe keys) + post-purchase membership status screen",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-11",
+      "summary": "Expand manual-control DAW shell UI and begin initial audio/MIDI functionality scaffolding (beyond placeholders)",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-12",
+      "summary": "Build a full membership/account profile section (not just a name): tier + name + voice settings + user-editable avatar + bio + saved projects; integrate into main app navigation and keep it functional",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-17",
+      "summary": "Extend the backend UserProfile data model and APIs to persist the full membership/account profile fields: name, selectedTier, avatar, bio, voice settings, and saved projects; ensure existing users continue to work after upgrade.",
+      "reqIds": [
+        "REQ-26"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": "AR-18",
+      "summary": "Implement full MIDI functionality: timeline MIDI clip regions + piano-roll editor with note draw/edit, velocity editing, quantize, and related editing tools (not just detection/placeholders)",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-19",
+      "summary": "Add audio device routing UI: global input/output device selectors with optional per-track input/output override menus",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-20",
+      "summary": "Adopt a Logic/GarageBand-style professional DAW layout: track list on the left, stacked tracks in the main timeline, and a bottom panel that switches between piano roll, mixer, and other editors",
+      "reqIds": [],
+      "status": "pending"
+    }
+  ],
+  "gameProjectType": "none",
+  "projectName": "BLKTRXCKS DAW",
+  "clarification_mode": "instant",
+  "clarification_rounds": 0
+}
